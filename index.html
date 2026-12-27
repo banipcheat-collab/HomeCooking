@@ -95,7 +95,6 @@ function showRecipes() {
   if (!list.length) el('p', (window.RECIPES || {})[current]
     ? 'Файл recipes/' + current + '.js загрузился, но рецептов в нём нет.'
     : 'Файл recipes/' + current + '.js не загрузился (не найден или в нём ошибка).', box);
-  el('p', 'Адрес страницы: ' + location.href, box);
   list.forEach(r => {
     const d = el('details', '', box);
     d.className = 'card';
