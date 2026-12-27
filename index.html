@@ -92,7 +92,10 @@ function showRecipes() {
   if (!btn) { el('h2', 'Сначала выберите режим', box); return; }
   el('h2', 'Рецепты: ' + btn.getAttribute('aria-label'), box);
   const list = (window.RECIPES || {})[current] || [];
-  if (!list.length) el('p', 'Для этого режима рецептов пока нет.', box);
+  if (!list.length) el('p', (window.RECIPES || {})[current]
+    ? 'Файл recipes/' + current + '.js загрузился, но рецептов в нём нет.'
+    : 'Файл recipes/' + current + '.js не загрузился (не найден или в нём ошибка).', box);
+  el('p', 'Адрес страницы: ' + location.href, box);
   list.forEach(r => {
     const d = el('details', '', box);
     d.className = 'card';
