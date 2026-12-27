@@ -51,21 +51,6 @@ body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--b
 </div>
 <div id="recipes" hidden></div>
 </div>
-<script src="recipes/ris.js"></script>
-<script src="recipes/varka.js"></script>
-<script src="recipes/zharka.js"></script>
-<script src="recipes/plov.js"></script>
-<script src="recipes/kasha.js"></script>
-<script src="recipes/sup.js"></script>
-<script src="recipes/tushenie.js"></script>
-<script src="recipes/vypechka.js"></script>
-<script src="recipes/hleb.js"></script>
-<script src="recipes/vakuum.js"></script>
-<script src="recipes/par.js"></script>
-<script src="recipes/tomlenie.js"></script>
-<script src="recipes/pizza.js"></script>
-<script src="recipes/pasta.js"></script>
-<script src="recipes/yogurt.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const modes = document.querySelectorAll('.mode');
@@ -92,10 +77,7 @@ function showRecipes() {
   if (!btn) { el('h2', 'Сначала выберите режим', box); return; }
   el('h2', 'Рецепты: ' + btn.getAttribute('aria-label'), box);
   const list = (window.RECIPES || {})[current] || [];
-  if (!list.length) el('p', (window.RECIPES || {})[current]
-    ? 'Файл recipes/' + current + '.js загрузился, но рецептов в нём нет.'
-    : 'Файл recipes/' + current + '.js не загрузился (не найден или в нём ошибка).', box);
-  list.forEach(r => {
+    list.forEach(r => {
     const d = el('details', '', box);
     d.className = 'card';
     el('summary', r.title + (r.time ? ' (' + r.time + ')' : ''), d);
@@ -123,6 +105,28 @@ modes.forEach(b => b.onclick = () => {
 $('tabModes').onclick = () => open(false);
 $('tabRecipes').onclick = () => open(true);
 paint();
+
+// Рецепты всегда загружаются свежими, без кеша
+const stamp = Date.now();
+modes.forEach(b => {
+  const sc = document.createElement('script');
+  sc.src = 'recipes/' + b.dataset.id + '.js?v=' + stamp;
+  sc.onload = () => { if (!$('recipes').hidden) showRecipes(); };
+  document.body.appendChild(sc);
+});
+
+// Если index.html на сервере новее открытой копии, страница обновляется
+if (location.protocol.startsWith('http')) (async () => {
+  try {
+    const r = await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
+    const fresh = r.headers.get('last-modified');
+    if (!fresh || Date.parse(fresh) - Date.parse(document.lastModified) < 2000) return;
+    if (sessionStorage.getItem('updated') === fresh) return;
+    sessionStorage.setItem('updated', fresh);
+    await fetch(location.href, { cache: 'reload' });
+    location.reload();
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
