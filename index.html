@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeCooking</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1c0f0a;color:#fbeee6;font-family:system-ui,sans-serif}
+.wrap{max-width:1400px;margin:auto}
+header{position:relative}
+header img{width:100%;display:block}
+#home{position:absolute;left:0;top:2%;width:24%;height:27%;background:none;border:0;cursor:pointer}
+main{display:grid;grid-template-columns:200px 1fr 230px;gap:14px;padding:8px 10px 24px}
+.box{background:#1d100c;border:2px solid #ff8a1f;border-radius:18px;padding:16px;box-shadow:0 0 18px #ff7a0066}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+nav{display:flex;flex-direction:column;gap:10px}
+.tab{padding:16px;border-radius:12px;background:#2b1a14;border:2px solid #4a2d20;font-weight:700;text-align:left}
+.tab.on{background:linear-gradient(#e8720f,#a9480a);border-color:#ffb24a}
+h2{margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.mode{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 14px;background:#22130e;border:3px solid #6b4330;border-radius:14px;text-transform:uppercase;font-weight:600;font-size:14px;text-align:left}
+.mode i{flex:none;width:12px;height:36px;border-radius:6px;background:#f3e3da}
+.mode.on{border-color:#ffa431;box-shadow:0 0 16px #ff8a1f}
+.mode.on i{background:#ffb020;box-shadow:0 0 12px 3px #ff9500}
+.about{text-align:center;line-height:1.5}
+.about img{width:100%;margin-top:14px;border-radius:12px}
+.card{border:2px solid #6b4330;border-radius:14px;padding:14px;margin-bottom:12px;line-height:1.6}
+.card summary{cursor:pointer;font-weight:700;font-size:18px}
+.card ul,.card ol{margin:6px 0 6px 22px}
+[hidden]{display:none!important}
+@media(max-width:1100px){main{grid-template-columns:160px 1fr}.about{display:none}.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){main{grid-template-columns:1fr}nav{flex-direction:row}.tab{flex:1}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="images/header.jpg" alt="HomeCooking"><button id="home" aria-label="Главная"></button></header>
+<main>
+<nav class="box">
+<button class="tab on" id="tabModes">👨‍🍳 Режимы</button>
+<button class="tab" id="tabRecipes">📖 Рецепты</button>
+</nav>
+<section class="box">
+<div id="modes"><h2>🍴 Режимы приготовления</h2><div class="grid">
+<button class="mode" data-id="ris" aria-pressed="false"><i></i>Рис/крупы</button>
+<button class="mode" data-id="varka" aria-pressed="false"><i></i>Варка</button>
+<button class="mode" data-id="zharka" aria-pressed="false"><i></i>Жарка</button>
+<button class="mode" data-id="plov" aria-pressed="false"><i></i>Плов</button>
+<button class="mode" data-id="kasha" aria-pressed="false"><i></i>Молочная каша</button>
+<button class="mode" data-id="sup" aria-pressed="false"><i></i>Суп</button>
+<button class="mode" data-id="tushenie" aria-pressed="false"><i></i>Тушение</button>
+<button class="mode" data-id="vypechka" aria-pressed="false"><i></i>Выпечка</button>
+<button class="mode" data-id="hleb" aria-pressed="false"><i></i>Хлеб</button>
+<button class="mode" data-id="vakuum" aria-pressed="false"><i></i>Вакуум</button>
+<button class="mode" data-id="par" aria-pressed="false"><i></i>Пар</button>
+<button class="mode" data-id="tomlenie" aria-pressed="false"><i></i>Томление</button>
+<button class="mode" data-id="pizza" aria-pressed="false"><i></i>Пицца</button>
+<button class="mode" data-id="pasta" aria-pressed="false"><i></i>Паста</button>
+<button class="mode" data-id="yogurt" aria-pressed="false"><i></i>Йогурт</button>
+</div></div>
+<div id="recipes" hidden></div>
+</section>
+<aside class="box about"><h3>HomeCooking</h3><p>Удобный сайт с режимами и рецептами для вашей мультиварки. Готовьте легко и с удовольствием!</p><img src="images/soup.jpg" alt=""></aside>
+</main>
+</div>
+<script src="recipes/ris.js"></script>
+<script src="recipes/varka.js"></script>
+<script src="recipes/zharka.js"></script>
+<script src="recipes/plov.js"></script>
+<script src="recipes/kasha.js"></script>
+<script src="recipes/sup.js"></script>
+<script src="recipes/tushenie.js"></script>
+<script src="recipes/vypechka.js"></script>
+<script src="recipes/hleb.js"></script>
+<script src="recipes/vakuum.js"></script>
+<script src="recipes/par.js"></script>
+<script src="recipes/tomlenie.js"></script>
+<script src="recipes/pizza.js"></script>
+<script src="recipes/pasta.js"></script>
+<script src="recipes/yogurt.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const modes = document.querySelectorAll('.mode');
+let current = null;
+try { current = localStorage.getItem('mode'); } catch (e) {}
 
+function paint() {
+  modes.forEach(b => {
+    const on = b.dataset.id === current;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+function el(tag, text, parent) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function showRecipes() {
+  const box = $('recipes');
+  box.textContent = '';
+  const btn = [...modes].find(b => b.dataset.id === current);
+  if (!btn) { el('h2', 'Сначала выберите режим', box); return; }
+  el('h2', 'Рецепты: ' + btn.textContent, box);
+  const list = (window.RECIPES || {})[current] || [];
+  if (!list.length) el('p', 'Для этого режима рецептов пока нет.', box);
+  list.forEach(r => {
+    const d = el('details', '', box);
+    d.className = 'card';
+    el('summary', r.title + (r.time ? ' (' + r.time + ')' : ''), d);
+    el('h4', 'Ингредиенты', d);
+    const ul = el('ul', '', d);
+    (r.ingredients || []).forEach(x => el('li', x, ul));
+    el('h4', 'Приготовление', d);
+    const ol = el('ol', '', d);
+    (r.steps || []).forEach(x => el('li', x, ol));
+  });
+}
+function open(recipes) {
+  $('modes').hidden = recipes;
+  $('recipes').hidden = !recipes;
+  $('tabModes').classList.toggle('on', !recipes);
+  $('tabRecipes').classList.toggle('on', recipes);
+  if (recipes) showRecipes();
+}
+modes.forEach(b => b.onclick = () => {
+  current = b.dataset.id;
+  try { localStorage.setItem('mode', current); } catch (e) {}
+  paint();
+});
+$('tabModes').onclick = $('home').onclick = () => open(false);
+$('tabRecipes').onclick = () => open(true);
+paint();
+</script>
+</body>
+</html>
