@@ -26,6 +26,16 @@ button:focus-visible{border-color:#fff}
 #stage.r #tabModes:hover{background:#ffa43122}
 #tabModes,#tabRecipes{border-radius:1.1cqw}
 body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--bg) center/cover;filter:blur(18px) brightness(.6)}
+#recipes{position:fixed;left:3vw;right:3vw;top:3vh;bottom:3vh;width:auto;height:auto;z-index:5;padding:28px max(16px,4vw);font-size:19px;line-height:1.6}
+#recipes h2{font-size:32px;margin:14px 0}
+#recipes .back{position:static;border:2px solid #ff8a1f;border-radius:10px;padding:8px 18px}
+#recipes .card{padding:18px 22px;margin-bottom:14px}
+#recipes summary{font-size:24px}
+#recipes h3{margin:18px 0 10px}
+#recipes .ing{list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.ing li{background:#2b1a14;border-radius:14px;padding:12px;text-align:center;font-size:17px}
+.ing b{display:block;font-size:48px;line-height:1.3}
+#recipes ol li{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -70,21 +80,29 @@ function el(tag, text, parent) {
   parent.appendChild(e);
   return e;
 }
+const ICONS = [['масл','🧈'],['молок|кефир|сливки','🥛'],['яйц|яйца','🥚'],['мук','🌾'],['сахар|сода|разрыхл|ванил','🧂'],['мёд','🍯'],['вод|кипят|бульон','💧'],['соль','🧂'],['чеснок','🧄'],['лук','🧅'],['морков','🥕'],['картоф|картош','🥔'],['томат|кетчуп','🍅'],['перец|перц','🫑'],['гриб|шампин','🍄'],['куриц|курин','🍗'],['свин|говяд|баран|мяс|фарш|грудин|бекон','🥩'],['рыб','🐟'],['колбас|ветчин','🌭'],['сыр|моцарел|пармезан','🧀'],['рис|греч|пшен|круп|манн|хлопь','🍚'],['паст|макарон|вермиш','🍝'],['капуст|брокколи|спарж|зелень|трав|базилик|лавр|розмарин','🌿'],['яблок','🍎'],['вишн','🍒'],['ягод','🍓'],['шоколад|какао','🍫'],['дрожж|тесто|хлеб','🍞'],['лимон','🍋'],['кабач|огурц','🥒'],['баклаж','🍆'],['оливк','🫒']];
+const icon = t => (ICONS.find(([k]) => new RegExp(k).test(t.split(' - ')[0].toLowerCase())) || [0, '🥄'])[1];
 function showRecipes() {
   const box = $('recipes');
   box.textContent = '';
+  el('button', '← К режимам', box).className = 'back';
+  box.lastChild.onclick = () => open(false);
   const btn = [...modes].find(b => b.dataset.id === current);
   if (!btn) { el('h2', 'Сначала выберите режим', box); return; }
   el('h2', 'Рецепты: ' + btn.getAttribute('aria-label'), box);
-  const list = (window.RECIPES || {})[current] || [];
-    list.forEach(r => {
+  ((window.RECIPES || {})[current] || []).forEach(r => {
     const d = el('details', '', box);
     d.className = 'card';
     el('summary', r.title + (r.time ? ' (' + r.time + ')' : ''), d);
-    el('h4', 'Ингредиенты', d);
+    el('h3', 'Ингредиенты', d);
     const ul = el('ul', '', d);
-    (r.ingredients || []).forEach(x => el('li', x, ul));
-    el('h4', 'Приготовление', d);
+    ul.className = 'ing';
+    (r.ingredients || []).forEach(x => {
+      const li = el('li', '', ul);
+      el('b', icon(x), li).setAttribute('aria-hidden', 'true');
+      el('span', x, li);
+    });
+    el('h3', 'Приготовление', d);
     const ol = el('ol', '', d);
     (r.steps || []).forEach(x => el('li', x, ol));
   });
